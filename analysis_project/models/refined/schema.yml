@@ -1,0 +1,142 @@
+version: 2
+
+models:
+
+  # TEST MODEL USERS
+  - name: users
+    description: "Unique users in the credit portfolio"
+
+    columns:
+      - name: user_id
+        description: "Unique identifier of the user"
+        tests:
+          - not_null
+          - unique
+
+      - name: acquisition_date
+        description: "Date when the user was acquired"
+        tests:
+          - not_null
+
+      - name: channel
+        description: "Acquisition channel of the user"
+        tests:
+          - not_null
+
+      - name: risk_band_production
+        description: "Risk band assigned to the user in production"
+        tests:
+          - not_null
+
+
+  #  TEST MODEL LOANS
+  - name: loans
+    description: "Monthly snapshot of the loan state"
+
+    # Expected granularity: one row per loan per month
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - loan_id
+            - limit_month
+
+    columns:
+      - name: loan_id
+        description: "Unique identifier of the loan"
+        tests:
+          - not_null
+
+      - name: user_id
+        description: "Identifier of the user who owns the loan"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('users')
+              field: user_id
+
+      - name: limit_month
+        description: "Month representing the loan snapshot"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= date_trunc('month', disbursed_date)"
+
+      - name: disbursed_date
+        description: "Date when the loan was disbursed"
+        tests:
+          - not_null
+
+      - name: founded_amount
+        description: "Total amount funded for the loan"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+      - name: capital_balance
+        description: "Outstanding principal balance of the loan"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+      - name: charge_off
+        description: "Charged-off amount associated with the loan"
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+      - name: delinquency_status_complete
+        description: "Delinquency status of the loan at the given month"
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Current
+                - Past due (1-29)
+                - Past due (30-59)
+                - Past due (60-89)
+                - Past due (90-179)
+                - Past due (180<)
+                - Fully Paid
+                - Sold
+
+  # TEST MODEL USERS
+
+  - name: repayments
+    description: "Loan repayment transactions"
+
+    columns:
+      - name: repayment_transaction_id
+        description: "Unique identifier of the repayment transaction"
+        tests:
+          - not_null
+          - unique
+
+      - name: loan_id
+        description: "Identifier of the loan associated with the repayment"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('loans')
+              field: loan_id
+
+      - name: user_id
+        description: "Identifier of the user who made the repayment"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('users')
+              field: user_id
+
+      - name: payment_date
+        description: "Date when the repayment event occurred"
+        tests:
+          - not_null
+
+      - name: payment_amount
+        description: "Repayment transaction amount"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"

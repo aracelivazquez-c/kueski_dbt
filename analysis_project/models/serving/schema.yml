@@ -1,0 +1,119 @@
+version: 2
+
+models:
+  - name: fact_loan_monthly
+    description: >
+      Monthly loan-level fact table containing revenue, costs, margins,
+      delinquency status and cumulative metrics used for portfolio performance analysis.
+
+    tests:
+      # Grain integrity
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - loan_id
+            - limit_month
+
+    columns:
+      - name: loan_id
+        description: Unique identifier of the loan.
+        tests:
+          - not_null
+
+      - name: user_id
+        description: Unique identifier of the user.
+        tests:
+          - not_null
+
+      - name: limit_month
+        description: Reporting month for the loan snapshot.
+        tests:
+          - not_null
+
+      - name: vintage
+        description: Loan vintage defined as the month of disbursement.
+        tests:
+          - not_null
+
+      - name: vintage_text
+        description: Text representation of the loan vintage (YYYY-MM).
+
+      - name: risk_band_production
+        description: Risk band assigned at origination.
+        tests:
+          - not_null
+
+      - name: channel
+        description: Acquisition channel.
+        tests:
+          - not_null
+
+      - name: state
+        description: State where the user resides.
+
+      # =========================
+      # Monetary fields
+      # =========================
+
+      - name: founded_amount
+        description: Amount funded to the customer.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: capital_balance
+        description: Outstanding principal balance.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: revenue_monthly
+        description: Monthly revenue (interest + fees).
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: revenue_cumulative
+        description: Cumulative revenue at loan level.
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: ">= revenue_monthly"
+
+      - name: charge_off
+        description: Charge-off amount recognized in the month.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: cogs_total_cost
+        description: Monthly cost of goods sold.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      # =========================
+      # Margins
+      # =========================
+
+      - name: financial_margin_monthly
+        description: Revenue minus charge-off.
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "= revenue_monthly - charge_off"
+
+      - name: contribution_margin_monthly
+        description: Revenue minus charge-off minus COGS.
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: 
+                "= revenue_monthly - charge_off - cogs_total_cost"
+
+
+      # =========================
+      # Delinquency
+      # =========================
+
+      - name: dpd_bucket
+        description: Delinquency bucket in days past due.
+        tests:
+          - accepted_values:
+              values: [0, 30, 60, 90, 120, 210]

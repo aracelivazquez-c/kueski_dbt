@@ -1,0 +1,41 @@
+venv/
+.venv/
+env/
+.env
+
+# dbt
+target/
+dbt_packages/
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Database files
+*.db
+*.sqlite
+*.duckdb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+# Large seed files (exceed GitHub 100MB limit)
+analysis_project/seeds/*.csv
+
+# Large seed files (exceed GitHub 100MB limit)
+analysis_project/seeds/*.csv

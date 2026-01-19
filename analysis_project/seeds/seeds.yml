@@ -1,0 +1,46 @@
+version: 2
+
+seeds:
+  - name: AE_challenge_customer
+    config:
+      column_types:
+        user_id: varchar
+        acquisition_date: date
+        acquisition_cost: integer
+        channel: varchar
+        risk_band_production: double
+        city: varchar
+        state: varchar
+  
+  - name: AE_challenge_loans
+    config:
+      column_types:
+        loan_id: varchar
+        user_id: varchar
+        disbursed_date: date
+        limit_month: date
+        term: integer
+        interestrate: double
+        original_schedule: text
+        requested_amount: double
+        founded_amount: double
+        cogs_total_cost: double
+        charge_off: double
+        capital_balance: double
+        delinquency_status: varchar
+  
+  - name: AE_challenge_repayments
+    config:
+      column_types:
+        user_id: varchar
+        loan_id: varchar
+        event_date: timestamp
+        amount_trans: double
+        principalamount_trans: double
+        interestamount_trans: double
+        feesamount_trans: double
+        penaltyamount_trans: double
+        taxoninterestamount_trans: double
+        taxonfeesamount_trans: double
+        taxonpenaltyamount_trans: double
+        repayment_transaction_id: varchar
